@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">随行 AI</string>
+    <string name="accessibility_service_label">随行 AI · 手机操控</string>
+    <string name="accessibility_service_description">用于读取当前屏幕控件并在你发起任务时执行点击、滑动和输入操作。微信草稿使用编辑接口，仅向已聚焦的空白非密码文本框写入单行文字，不按回车。</string>
+    <string name="assistant_service_label">随行 AI 助手</string>
+    <string name="assistant_tile_label">随行 AI 助手</string>
+    <string name="notification_listener_label">随行 AI 通知摘要</string>
+    <string name="draft_voice_label">随行 AI 语音</string>
+</resources>

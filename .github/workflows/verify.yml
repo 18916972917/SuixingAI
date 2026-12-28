@@ -1,0 +1,31 @@
+name: Verify Android preview
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Test and rebuild Pi host
+        working-directory: pi-host
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+      - name: Check reproducible Pi assets
+        run: git diff --exit-code -- app/src/main/assets/pi/
+      - name: Test and assemble locally
+        run: sh gradlew --no-configuration-cache --max-workers=2 :app:testDebugUnitTest :app:lintVitalRelease :app:assembleDebug :app:assembleRelease
