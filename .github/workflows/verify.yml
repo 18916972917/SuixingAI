@@ -17,8 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Check Android SDK 36
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:?Android SDK missing from runner}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" \
+              "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          test -f "$sdk/platforms/android-36/android.jar"
+          test -x "$sdk/build-tools/36.0.0/aapt2"
       - name: Test and rebuild Pi host
         working-directory: pi-host
         run: |
@@ -27,5 +35,5 @@ jobs:
           npm run build
       - name: Check reproducible Pi assets
         run: git diff --exit-code -- app/src/main/assets/pi/
-      - name: Test and assemble locally
+      - name: Test and assemble Android app
         run: sh gradlew --no-configuration-cache --max-workers=2 :app:testDebugUnitTest :app:lintVitalRelease :app:assembleDebug :app:assembleRelease
